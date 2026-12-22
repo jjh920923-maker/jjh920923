@@ -772,7 +772,7 @@ function fill(){
     g.innerHTML = Array.from({length: 6}, (_,i) => `<figure><div class="ph">${imgIcon}사진 ${i+1}</div></figure>`).join("");
   }
   const lb = $("#lightbox"), total = CONFIG.photos.length;
-  let cur = 0, startX = null, swiped = false;
+  let cur = 0, startX = null;
   function showPhoto(i){
     cur = (i + total) % total;
     lb.querySelector("img").src = CONFIG.photos[cur];
@@ -781,19 +781,19 @@ function fill(){
     lb.classList.add("on");
     [cur + 1, cur - 1].forEach(n => { new Image().src = CONFIG.photos[(n + total) % total]; });
   }
-  lb.querySelector(".prev").addEventListener("click", e => { e.stopPropagation(); showPhoto(cur - 1); });
-  lb.querySelector(".next").addEventListener("click", e => { e.stopPropagation(); showPhoto(cur + 1); });
-  lb.addEventListener("touchstart", e => { swiped = false; startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  lb.querySelector(".prev").addEventListener("click", () => showPhoto(cur - 1));
+  lb.querySelector(".next").addEventListener("click", () => showPhoto(cur + 1));
+  lb.addEventListener("touchstart", e => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
   lb.addEventListener("touchend", e => {
     if (startX === null || e.touches.length) return;
     const dx = e.changedTouches[0].clientX - startX;
     startX = null;
-    if (Math.abs(dx) > 40){ swiped = true; showPhoto(cur + (dx < 0 ? 1 : -1)); }
+    if (Math.abs(dx) > 40) showPhoto(cur + (dx < 0 ? 1 : -1));
   });
-  lb.addEventListener("click", () => { if (swiped){ swiped = false; return; } lb.classList.remove("on"); });
+  // × 버튼을 눌렀을 때만 닫혀요
+  lb.querySelector(".close").addEventListener("click", () => lb.classList.remove("on"));
   document.addEventListener("keydown", e => {
     if (!lb.classList.contains("on")) return;
-    if (e.key === "Escape") lb.classList.remove("on");
     if (e.key === "ArrowLeft") showPhoto(cur - 1);
     if (e.key === "ArrowRight") showPhoto(cur + 1);
   });
