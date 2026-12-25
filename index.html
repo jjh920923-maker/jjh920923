@@ -459,6 +459,8 @@ function courtSVG(){
 const BRIDE_SVG = `
 <svg viewBox="0 0 100 140">
  <ellipse cx="50" cy="137" rx="30" ry="5" fill="rgba(0,0,0,.22)"/>
+ <!-- 오른손잡이: 왼손 기준으로 그린 그림을 좌우로 뒤집어요 -->
+ <g transform="translate(100 0) scale(-1 1)">
  <g class="bob">
   <!-- 베일 -->
   <path class="veil" d="M37 30 C24 52 17 92 14 130 C38 137 62 137 86 130 C83 92 76 52 63 30Z" fill="rgba(255,255,255,.5)" stroke="rgba(255,255,255,.85)" stroke-width=".8"/>
@@ -514,6 +516,7 @@ const BRIDE_SVG = `
    <ellipse cx="86" cy="66" rx="9" ry="12.5" transform="rotate(24 86 66)" fill="rgba(255,255,255,.25)" stroke="#e7a5a0" stroke-width="3"/>
    <path d="M80 60 L92 72 M82 56 L94 67 M78 65 L89 76 M84 55 L79 76 M89 57 L84 78" stroke="#fff" stroke-width=".7" opacity=".8"/>
   </g>
+ </g>
  </g>
 </svg>`;
 
@@ -577,7 +580,7 @@ function buildIntro(){
   const b = document.createElement("div"); b.className = "player bride"; b.innerHTML = BRIDE_SVG;
   const g = document.createElement("div"); g.className = "player groom"; g.innerHTML = GROOM_SVG;
   halfTop.appendChild(b); halfBot.appendChild(g);
-  players.bride = { el: b, u: .5, v: -.015, half: "top", reach: .085, scale: .88 };
+  players.bride = { el: b, u: .5, v: -.015, half: "top", reach: -.085, scale: .88, flip: true };
   players.groom = { el: g, u: .5, v: 1.03,  half: "bot", reach: .085 };
   layout();
 }
@@ -680,6 +683,7 @@ function endServe(p){
 }
 // 캐릭터 그림 안의 점(viewBox 좌표) → 공 위치
 function ballAt(p, [px, py], stretch = 1){
+  if (p.flip) px = 100 - px;
   const h = p.ph * (140 - py) / 140 * stretch;
   return { u: p.u + (px - 50) / 100 * p.pw / L.cw, v: p.v, h };
 }
@@ -708,7 +712,8 @@ async function shot(hitter, receiver, id, dur = 1050, serveFrom = null){
   const s = serveFrom || contact(hitter);
   const toTop = receiver.half === "top";
   // 리시버가 받을 위치(코트 안쪽에서 랜덤)
-  const targetU = serveFrom ? lerp(.2, .28, Math.random()) : lerp(.24, .62, Math.random());   // 서브는 대각선 코트로
+  const targetU = serveFrom ? lerp(.62, .7, Math.random())
+    : receiver.flip ? lerp(.38, .76, Math.random()) : lerp(.24, .62, Math.random());   // 서브는 대각선 코트로
   const ru0 = receiver.u;
   const endV = contact({ ...receiver, u: targetU }).v;
   const end = { u: targetU + receiver.reach, v: endV };
@@ -722,7 +727,7 @@ async function shot(hitter, receiver, id, dur = 1050, serveFrom = null){
     receiver.u = lerp(ru0, targetU, mt);
     placePlayer(receiver);
     // 치고 난 사람은 가운데로 복귀
-    hitter.u = lerp(hitter.u, .45, .02); placePlayer(hitter);
+    hitter.u = lerp(hitter.u, hitter.flip ? .55 : .45, .02); placePlayer(hitter);
     if (t < split){
       const k = t / split;
       setBall(lerp(s.u, bounce.u, k), lerp(s.v, bounce.v, k), serveFrom ? s.h * (1 - k*k) : Math.sin(Math.PI * k) * h1);
@@ -743,7 +748,7 @@ async function finale(hitter, id){
     const k = 1 - Math.pow(1 - t, 3);
     const h = Math.sin(Math.PI/2 * k) * H;
     setBall(lerp(s.u, gEnd.u, k), lerp(s.v, gEnd.v, k), h, 1 - k*.8);
-    for (const p of Object.values(players)){ p.u = lerp(p.u, .38, .04); placePlayer(p); }
+    for (const p of Object.values(players)){ p.u = lerp(p.u, p.flip ? .62 : .38, .04); placePlayer(p); }
   }, id);
   if (id !== runId) return;
   ball.classList.add("is-heart");
@@ -770,7 +775,7 @@ async function runIntro(){
   ball.classList.remove("is-heart"); callout.classList.remove("show");
   document.body.classList.add("locked"); scrollTo(0,0);
   const { bride, groom } = players;
-  bride.u = .58; groom.u = .32;            // 신부가 대각선으로 서브
+  bride.u = .42; groom.u = .6;             // 신부가 대각선으로 서브
   layout();
   bride.el.classList.remove("swing"); groom.el.classList.remove("swing");
   poseServe(bride, SERVE_POSE.ready);
