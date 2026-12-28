@@ -212,7 +212,7 @@
 
   /* 마무리 */
   #closing{padding-bottom:96px}
-  .closing-line{font-family:"Gowun Batang",serif;font-size:15px;line-height:2}
+  .closing-line{font-family:"Gowun Batang",serif;font-size:min(15px,3.7vw);line-height:2;white-space:nowrap}
   .share{display:flex;gap:8px;justify-content:center;margin-top:30px;flex-wrap:wrap}
   footer{padding:28px;text-align:center;font-size:11px;letter-spacing:.14em;color:var(--ink-soft);border-top:1px solid var(--rule)}
 
@@ -315,7 +315,6 @@
   </section>
 
   <section id="closing">
-    <p class="eyebrow reveal">Game, Set, Match</p>
     <p class="closing-line reveal" id="closingText"></p>
     <div class="share reveal">
       <button class="btn primary" id="copyLink" type="button">링크 복사하기</button>
@@ -409,8 +408,7 @@ const CONFIG = {
   widePhotos: [1, 8],   // 가로로 크게 보여줄 사진 (위 목록에서 몇 번째인지)
 
   closing:
-`함께해 주시는 모든 분들께
-진심으로 감사드립니다.`,
+`함께해 주시는 모든 분들께 진심으로 감사드립니다.`,
 
   rallyShots: 4,   // 인트로 랠리 횟수, 신부 서브 포함 (짝수로 두면 마지막 로브를 신부가 쳐요)
 };
